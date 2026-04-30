@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "Resume Tailor",
+  "version": "0.1.0",
+  "description": "AI resume builder — reads LinkedIn profiles, generates tailored resumes.",
+
+  "permissions": [
+    "sidePanel",
+    "activeTab",
+    "scripting",
+    "storage",
+    "tabs"
+  ],
+
+  "host_permissions": [
+    "https://*/*",
+    "http://localhost:4000/*"
+  ],
+
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+
+  "action": {
+    "default_title": "Resume Tailor"
+  },
+
+  "background": {
+    "service_worker": "background.js"
+  },
+
+  "content_scripts": [
+    {
+      "matches": ["http://localhost:4000/*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

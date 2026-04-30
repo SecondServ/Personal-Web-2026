@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Resume Tailor</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 14px;
+      color: #111827;
+      background: #f9fafb;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: white;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header-logo {
+      width: 28px; height: 28px;
+      background: #2563eb;
+      border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-weight: 700; font-size: 13px;
+      flex-shrink: 0;
+    }
+    .header-title { font-weight: 600; font-size: 15px; }
+    .header-sub   { font-size: 11px; color: #6b7280; margin-top: 1px; }
+
+    /* ── Main content ── */
+    .content { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+
+    /* ── Status pill ── */
+    .status-pill {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+    .status-pill.linkedin {
+      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
+    }
+    .status-pill.other {
+      background: #f9fafb; border: 1px solid #e5e7eb; color: #6b7280;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    }
+    .dot.green  { background: #22c55e; }
+    .dot.gray   { background: #d1d5db; }
+
+    /* ── Cards ── */
+    .card {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card-title {
+      font-size: 13px; font-weight: 600; color: #374151;
+      margin-bottom: 10px;
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 6px; padding: 9px 16px; border-radius: 8px;
+      font-size: 13px; font-weight: 500; cursor: pointer;
+      border: none; transition: opacity .15s, background .15s;
+      width: 100%;
+    }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-primary  { background: #2563eb; color: white; }
+    .btn-primary:hover:not(:disabled) { background: #1d4ed8; }
+    .btn-outline  { background: white; color: #374151; border: 1px solid #d1d5db; }
+    .btn-outline:hover:not(:disabled) { background: #f9fafb; }
+
+    /* ── Spinner ── */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,.4);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+
+    /* ── Profile summary ── */
+    .profile-name  { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+    .profile-title { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+    .profile-stats {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .stat-badge {
+      background: #eff6ff; color: #1e40af;
+      font-size: 11px; font-weight: 500;
+      padding: 3px 8px; border-radius: 20px;
+    }
+    .divider { border: none; border-top: 1px solid #f3f4f6; margin: 10px 0; }
+
+    /* ── Error ── */
+    .error-box {
+      background: #fef2f2; border: 1px solid #fecaca;
+      border-radius: 10px; padding: 12px;
+      font-size: 12.5px; color: #b91c1c; line-height: 1.5;
+    }
+
+    /* ── Instructions ── */
+    .instructions { font-size: 12.5px; color: #6b7280; line-height: 1.6; }
+    .instructions strong { color: #374151; }
+    .instructions ol { padding-left: 16px; margin-top: 6px; }
+    .instructions li { margin-bottom: 4px; }
+
+    .open-app-link {
+      color: #2563eb; text-decoration: none; font-size: 12.5px;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .open-app-link:hover { text-decoration: underline; }
+
+    /* ── Job summary ── */
+    .job-title-text  { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+    .job-company     { font-size: 13px; color: #6b7280; margin-bottom: 10px; }
+    .contacts-box {
+      background: #f0fdf4; border: 1px solid #bbf7d0;
+      border-radius: 8px; padding: 10px 12px;
+      font-size: 12px; color: #166534; line-height: 1.5;
+      margin-bottom: 10px; white-space: pre-wrap; max-height: 100px; overflow-y: auto;
+    }
+    .status-pill.job-linkedin {
+      background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534;
+    }
+    .status-pill.job-other {
+      background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412;
+    }
+    .dot.orange { background: #f97316; }
+
+    /* ── Match score ── */
+    .score-wrap {
+      margin-top: 10px;
+    }
+    .score-header {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .score-ring {
+      width: 52px; height: 52px; flex-shrink: 0;
+      border-radius: 50%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      border: 3px solid #e5e7eb;
+      font-weight: 700;
+    }
+    .score-ring .score-num { font-size: 16px; line-height: 1; }
+    .score-ring .score-den { font-size: 9px; color: #9ca3af; line-height: 1.4; font-weight: 500; }
+    .score-ring.green  { border-color: #22c55e; color: #15803d; }
+    .score-ring.yellow { border-color: #f59e0b; color: #92400e; }
+    .score-ring.red    { border-color: #ef4444; color: #991b1b; }
+
+    .score-right { flex: 1; min-width: 0; }
+    .verdict-badge {
+      display: inline-block;
+      font-size: 11.5px; font-weight: 600;
+      padding: 2px 8px; border-radius: 20px;
+      margin-bottom: 5px;
+    }
+    .verdict-badge.green  { background: #dcfce7; color: #15803d; }
+    .verdict-badge.yellow { background: #fef9c3; color: #854d0e; }
+    .verdict-badge.red    { background: #fee2e2; color: #991b1b; }
+
+    .score-bars { display: flex; flex-direction: column; gap: 4px; }
+    .score-bar-row {
+      display: flex; align-items: center; gap: 6px; font-size: 11px; color: #6b7280;
+    }
+    .score-bar-label { width: 60px; flex-shrink: 0; }
+    .score-bar-track {
+      flex: 1; height: 5px; background: #f3f4f6; border-radius: 3px; overflow: hidden;
+    }
+    .score-bar-fill { height: 100%; border-radius: 3px; transition: width .4s; }
+    .score-bar-val { width: 28px; text-align: right; flex-shrink: 0; font-weight: 500; color: #374151; }
+
+    .score-reasoning {
+      font-size: 11.5px; color: #6b7280; line-height: 1.5;
+      margin-top: 8px;
+    }
+    .score-unmet {
+      margin-top: 7px; padding: 7px 10px;
+      background: #fef2f2; border: 1px solid #fecaca; border-radius: 7px;
+      font-size: 11px; color: #b91c1c; line-height: 1.6;
+    }
+    .score-unmet ul { padding-left: 14px; margin: 0; }
+    .score-loading {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 11.5px; color: #9ca3af; margin-top: 10px;
+    }
+
+    /* hidden */
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-logo">RT</div>
+    <div>
+      <div class="header-title">Resume Tailor</div>
+      <div class="header-sub">AI-powered resume builder</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ══ SECTION 1: MY PROFILE ══ -->
+    <div style="font-size:11px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.06em">
+      My Profile
+    </div>
+
+    <!-- Status pill for profile page -->
+    <div id="status-linkedin" class="status-pill linkedin" hidden>
+      <span class="dot green"></span>
+      <span>LinkedIn profile detected — ready to import</span>
+    </div>
+
+    <!-- Import profile card (on linkedin.com/in/) -->
+    <div id="card-import" class="card" hidden>
+      <button id="btn-import" class="btn btn-primary">Import this LinkedIn profile</button>
+    </div>
+
+    <!-- Profile loading -->
+    <div id="card-loading" class="card" hidden style="text-align:center;padding:18px 16px">
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px;color:#6b7280">
+        <div class="spinner" style="border-color:rgba(37,99,235,.25);border-top-color:#2563eb"></div>
+        <span id="loading-text">Reading…</span>
+      </div>
+    </div>
+
+    <!-- Profile error -->
+    <div id="card-error" class="card" hidden>
+      <div class="error-box" id="error-text"></div>
+      <button id="btn-retry" class="btn btn-outline" style="margin-top:10px">Try again</button>
+    </div>
+
+    <!-- Profile success summary (always shown when profile exists) -->
+    <div id="card-success" class="card" hidden>
+      <div class="card-title">✓ Profile ready</div>
+      <div class="profile-name" id="profile-name"></div>
+      <div class="profile-title" id="profile-title"></div>
+      <div class="profile-stats" id="profile-stats"></div>
+      <hr class="divider">
+      <a href="http://localhost:4000/profile" target="_blank" class="open-app-link">
+        Open My Profile ↗
+      </a>
+    </div>
+
+    <!-- No profile yet: instructions -->
+    <div id="card-instructions" class="card" hidden>
+      <div class="instructions">
+        <strong>Step 1 — Import your LinkedIn profile:</strong>
+        <ol style="margin-top:6px">
+          <li>Go to <code style="font-size:11px;color:#6b7280">linkedin.com/in/your-name</code></li>
+          <li>Open this extension and press <strong>Import</strong></li>
+        </ol>
+        <hr class="divider">
+        <strong>Step 2 — Add more files:</strong><br>
+        <span style="font-size:12px">Upload resumes, reviews, etc. in the web app.</span>
+        <hr class="divider">
+        <a href="http://localhost:4000/profile" target="_blank" class="open-app-link" style="margin-top:4px;display:inline-flex">
+          Open web app ↗
+        </a>
+      </div>
+    </div>
+
+    <!-- ══ SECTION 2: JOB SEARCH ══ -->
+    <div style="font-size:11px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.06em;margin-top:4px">
+      Job Search
+    </div>
+
+    <!-- Status pills for job page -->
+    <div id="status-linkedin-job" class="status-pill job-linkedin" hidden>
+      <span class="dot green"></span>
+      <span>LinkedIn job posting detected</span>
+    </div>
+    <div id="status-other-job" class="status-pill job-other" hidden>
+      <span class="dot orange"></span>
+      <span id="status-other-job-text">Job page detected</span>
+    </div>
+    <div id="status-other" class="status-pill other" hidden>
+      <span class="dot gray"></span>
+      <span id="status-other-text">Not on a job page</span>
+    </div>
+
+    <!-- Import job card (on job pages) -->
+    <div id="card-import-job" class="card" hidden>
+      <div class="card-title">Import this job posting</div>
+      <p style="font-size:12.5px;color:#6b7280;margin-bottom:12px;line-height:1.5">
+        Pull the job description and hiring team info, then generate a tailored resume or cover letter.
+      </p>
+      <button id="btn-import-job" class="btn btn-primary">Import this job</button>
+    </div>
+
+    <!-- Job loading -->
+    <div id="card-job-loading" class="card" hidden style="text-align:center;padding:18px 16px">
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px;color:#6b7280">
+        <div class="spinner" style="border-color:rgba(37,99,235,.25);border-top-color:#2563eb"></div>
+        <span>Reading job posting…</span>
+      </div>
+    </div>
+
+    <!-- Job error -->
+    <div id="card-job-error" class="card" hidden>
+      <div class="error-box" id="job-error-text"></div>
+      <button id="btn-retry-job" class="btn btn-outline" style="margin-top:10px">Try again</button>
+    </div>
+
+    <!-- Job success -->
+    <div id="card-job-success" class="card" hidden>
+      <div class="card-title">✓ Job imported</div>
+      <div class="job-title-text" id="job-title-text"></div>
+      <div class="job-company" id="job-company-text"></div>
+      <div id="job-contacts-box" class="contacts-box" hidden></div>
+      <!-- Score loading -->
+      <div id="score-loading" class="score-loading" hidden style="margin-top:10px">
+        <div class="spinner" style="width:12px;height:12px;border-width:2px;border-color:rgba(37,99,235,.25);border-top-color:#2563eb"></div>
+        <span>Scoring match…</span>
+      </div>
+
+      <!-- Score result -->
+      <div id="score-result" class="score-wrap" hidden>
+        <hr class="divider">
+        <div class="score-header">
+          <div class="score-ring" id="score-ring">
+            <span class="score-num" id="score-num">—</span>
+            <span class="score-den">/100</span>
+          </div>
+          <div class="score-right">
+            <div class="verdict-badge" id="verdict-badge"></div>
+            <div class="score-bars">
+              <div class="score-bar-row">
+                <span class="score-bar-label">工作内容</span>
+                <div class="score-bar-track"><div class="score-bar-fill" id="bar-content" style="width:0%;background:#3b82f6"></div></div>
+                <span class="score-bar-val" id="val-content">—/30</span>
+              </div>
+              <div class="score-bar-row">
+                <span class="score-bar-label">硬性要求</span>
+                <div class="score-bar-track"><div class="score-bar-fill" id="bar-req" style="width:0%;background:#3b82f6"></div></div>
+                <span class="score-bar-val" id="val-req">—/70</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="score-reasoning" id="score-reasoning"></div>
+        <div class="score-unmet" id="score-unmet" hidden>
+          <strong>未满足要求：</strong>
+          <ul id="score-unmet-list"></ul>
+        </div>
+      </div>
+
+      <hr class="divider">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <a id="open-generate-link" href="http://localhost:4000/generate" target="_blank" class="btn btn-primary" style="text-decoration:none">
+          Generate Resume / Cover Letter ↗
+        </a>
+        <button id="btn-import-another-job" class="btn btn-outline">Clear &amp; import another job</button>
+      </div>
+    </div>
+
+    <!-- No job yet hint (when on non-job page and no job saved) -->
+    <div id="card-job-hint" class="card" hidden>
+      <div class="instructions">
+        Navigate to a LinkedIn job posting or any job board, then come back here to import the job description.
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>

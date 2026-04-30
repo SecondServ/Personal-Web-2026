@@ -1,65 +1,115 @@
-import Image from "next/image";
+import Link from 'next/link';
+import { User, Wand2, Edit3, ArrowRight, FileText, Sparkles, Layers } from 'lucide-react';
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="max-w-4xl mx-auto px-4 py-16 sm:py-24">
+      {/* Hero */}
+      <div className="text-center mb-16">
+        <div className="inline-flex items-center gap-2 bg-blue-50 text-blue-700 rounded-full px-4 py-1.5 text-sm font-medium mb-6">
+          <Sparkles className="w-4 h-4" />
+          Powered by Claude AI
+        </div>
+        <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-4 tracking-tight">
+          Resumes that get you
+          <span className="text-blue-600"> hired</span>
+        </h1>
+        <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+          Upload your materials, let AI understand your strengths, then generate
+          tailored resumes and cover letters for any job—in seconds.
+        </p>
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-8">
+          <Link
+            href="/profile"
+            className="inline-flex items-center gap-2 bg-blue-600 text-white rounded-lg px-6 py-3 font-medium hover:bg-blue-700 transition-colors"
+          >
+            Get started <ArrowRight className="w-4 h-4" />
+          </Link>
+          <Link
+            href="/generate"
+            className="inline-flex items-center gap-2 bg-white text-gray-700 rounded-lg px-6 py-3 font-medium border border-gray-300 hover:bg-gray-50 transition-colors"
+          >
+            Generate a resume
+          </Link>
+        </div>
+      </div>
+
+      {/* Steps */}
+      <div className="grid sm:grid-cols-3 gap-6">
+        <StepCard
+          step="01"
+          icon={<User className="w-6 h-6" />}
+          title="Build Your Profile"
+          description="Upload your existing resume, LinkedIn URL, or any materials. AI extracts and understands your full career story."
+          href="/profile"
+          color="blue"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+        <StepCard
+          step="02"
+          icon={<Wand2 className="w-6 h-6" />}
+          title="Generate Documents"
+          description="Paste a job description or URL. Get a tailored resume, cover letter, or intro email optimized for that specific role."
+          href="/generate"
+          color="purple"
+        />
+        <StepCard
+          step="03"
+          icon={<Edit3 className="w-6 h-6" />}
+          title="Refine & Export"
+          description="Choose your template style, edit inline, or ask AI to make specific changes. Export when you're happy."
+          href="/editor"
+          color="green"
+        />
+      </div>
+
+      {/* Features */}
+      <div className="mt-16 grid sm:grid-cols-2 gap-4">
+        {[
+          { icon: <FileText className="w-5 h-5" />, title: 'PDF, images, text', desc: 'Upload any format—we handle parsing' },
+          { icon: <Sparkles className="w-5 h-5" />, title: 'ATS optimized', desc: 'Keywords matched to each job description' },
+          { icon: <Layers className="w-5 h-5" />, title: '4 template styles', desc: 'Modern, Classic, Minimal, Creative' },
+          { icon: <Wand2 className="w-5 h-5" />, title: 'AI-assisted editing', desc: 'Ask AI to rewrite any section instantly' },
+        ].map((f, i) => (
+          <div key={i} className="flex items-start gap-3 p-4 bg-white rounded-xl border border-gray-200">
+            <span className="text-blue-600 mt-0.5">{f.icon}</span>
+            <div>
+              <h3 className="font-semibold text-gray-900 text-sm">{f.title}</h3>
+              <p className="text-gray-500 text-sm">{f.desc}</p>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
+  );
+}
+
+function StepCard({
+  step, icon, title, description, href, color,
+}: {
+  step: string;
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+  href: string;
+  color: 'blue' | 'purple' | 'green';
+}) {
+  const colors = {
+    blue: 'bg-blue-50 text-blue-600 border-blue-100',
+    purple: 'bg-purple-50 text-purple-600 border-purple-100',
+    green: 'bg-green-50 text-green-600 border-green-100',
+  };
+
+  return (
+    <Link href={href} className="group block bg-white rounded-xl border border-gray-200 p-6 hover:border-gray-300 hover:shadow-sm transition-all">
+      <div className={`inline-flex p-2.5 rounded-lg border ${colors[color]} mb-4`}>
+        {icon}
+      </div>
+      <div className="text-xs font-bold text-gray-400 mb-1">{step}</div>
+      <h2 className="font-semibold text-gray-900 mb-2">{title}</h2>
+      <p className="text-sm text-gray-600 leading-relaxed">{description}</p>
+      <div className="flex items-center gap-1 text-sm font-medium text-gray-500 mt-4 group-hover:text-gray-700 transition-colors">
+        Open <ArrowRight className="w-3.5 h-3.5" />
+      </div>
+    </Link>
   );
 }
